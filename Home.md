@@ -1,247 +1,153 @@
-[中文](https://github.com/LuckyPuppy514/jproxy/blob/main/wiki.zh_CN.md) | [English](https://github.com/LuckyPuppy514/jproxy/blob/main/wiki.md)
+[中文](https://github.com/LuckyPuppy514/jproxy/blob/main/wiki.md) | [English](https://github.com/LuckyPuppy514/jproxy/blob/main/wiki.en_US.md)
 
-- [🐳 Advanced Usage](#-advanced-usage)
-  - [1. Add Rule](#1-add-rule)
-    - [1.1. Basic Attributes](#11-basic-attributes)
-    - [1.2. Match Regular](#12-match-regular)
-    - [1.3. Regular Expressions](#13-regular-expressions)
-  - [2. Rule Manage](#2-rule-manage)
-    - [2.1. Search](#21-search)
-    - [2.2. Enable, Disable, Delete](#22-enable-disable-delete)
-    - [2.3. Share](#23-share)
-    - [2.4. Import, Export](#24-import-export)
-    - [2.5. Edit](#25-edit)
-  - [3. Rule Market](#3-rule-market)
-    - [3.1. Search](#31-search)
-    - [3.2. Dowanload](#32-dowanload)
-  - [4. Test Example](#4-test-example)
-    - [4.1. Add](#41-add)
-    - [4.2. Search](#42-search)
-- [😰 Common Problem](#-common-problem)
-  - [1. Captcha Error](#1-captcha-error)
-  - [2. Modify Running Port](#2-modify-running-port)
-    - [2.1. Docker](#21-docker)
-    - [2.2. Linux / Windows](#22-linux--windows)
+- [进阶配置](#进阶配置)
+  - [Sonarr](#sonarr)
+    - [qBittorrent](#qbittorrent)
+    - [TMDB](#tmdb)
+  - [Radarr](#radarr)
+  - [净标题正则](#净标题正则)
+- [使用说明](#使用说明)
+  - [缓存清理](#缓存清理)
+  - [规则新增](#规则新增)
+  - [规则同步](#规则同步)
+  - [规则分享](#规则分享)
+  - [剧集范例](#剧集范例)
+  - [电影范例](#电影范例)
 
-# 🐳 Advanced Usage
+# 进阶配置
 
-## 1. Add Rule
+## Sonarr
 
-### 1.1. Basic Attributes
+### qBittorrent
 
-| Attribute | Required | Affect the execution effect | explanation |
-| :---: | :---: | :------: | :------: |
-| RuleName | ⭕ | ❌ | release group name, anime or serial title |
-| RuleLanguage | ⭕ | ❌ | the language which the rule match |
-| RuleType | ⭕ | ❌ | rule type (default: Release Group） |
-| RegularType | ⭕ | ⭕ | Search: used to replace search key; result: used to format the result title (default: result) |
-| ExecuteRule | ⭕ | ⭕ | Once: match success once and do not execute other Once rule; Always: still execute while other rules match |
-| ExecutePriority | ⭕ | ⭕ | smaller execute first |
-| Validstatus | ⭕ | ⭕ | disable and do not execute it |
-| Remark | ❌ | ❌ | rule explanation, author ... |
+> 🌟 代理 qBittorrent 能够在下载完成时格式化 qBittorrent 传输到 Sonarr 的标题，减少导入错误季的情况
 
-> 🔥warning🔥: when ExecuteRule is Always, ExecutePriority value should be setted to bigger, so that it will not affect other rules
+① 填写 qBittorrent 的 `服务地址`，保存后应该如图所示 ✅，否则请检查输入和网络连通性
 
-![20220730151458](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730151458.png)
+![20230405203304](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203304.webp)
 
-### 1.2. Match Regular
+② 在 Sonarr 中修改下载器的 `Host` 和 `Port` 为 JProxy 的 `IP` 和 `端口号`，并在 `Url Base` 追加 `/sonarr/qbittorrent`
 
-| Attribute | Required | Affect the execution effect | explanation |
-| :---: | :---: | :------: | :------: |
-| RegularMatch | ⭕ | ⭕ | regular expressions used to match |
-| RegularReplace | ⭕ | ⭕ | regular expressions used to replace |
-| ExampleContent | ⭕ | ❌ | titles used to test, one for per line |
+`原为空值` ➡️ `/sonarr/qbittorrent`
 
-> 🔥warning🔥: it only test the rule input, other rules will not execute, if you want to test all, please use Test Example
+`/qbittorrent` ➡️ `/sonarr/qbittorrent/qbittorrent`
 
-![20220730151642](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730151642.png)
+![20230405203518](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203518.webp)
 
-### 1.3. Regular Expressions
+🚨 如果做了路径映射 `Remote Path Mappings`，记得修改 `Host` 为 JProxy 的 `IP`
 
-Sonarr Anime Title Format Suggestion
+![20230405203612](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203612.webp)
 
-```text
-[Release Group, not english info] name-in-english season episode [resolution, audio info][language][other info]
-```
+### TMDB
 
-example
+> 🌟 同步 TMDB 标题，可用于搜索时追加主语言和备语言标题进行搜索，同时也能用于结果标题匹配，提升识别率
 
-```text
-[爱恋&漫猫字幕组][4月新番][测不准的阿波连同学] Aharen-san wa Hakarenai 09 [1080p][MP4][GB][简中]
-[桜都字幕組][即使如此依舊步步進逼] Soredemo Ayumu wa Yosetekuru 01 [1080p][繁體內嵌]
-[悠哈璃羽字幕社][RPG不动产] RPG Fudousan 06 [x264 1080p] [CHS]
-[幻樱字幕组][间谍过家家 / 间谍家家酒] Spy x Family 09 [BIG5_MP4][1280X720]
-```
+① 如果没有 TMDB 账号，请先 [注册账号](https://www.themoviedb.org/signup)，然后 [获取 API 密钥](https://www.themoviedb.org/settings/api)，保存后正常应如图所示 ✅ ，否则请检查输入和网络连通性
 
-- other info: using [ ] include
-- important info: name-in-english season episode [resolution, audio info][language], it is the key sonarr match or not
+![20230405203809](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203809.webp)
+![20230405203920](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203920.webp)
 
-[Regular Expressions In Java](https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html)
+② 首次使用，建议手动同步一次数据（后续会自动同步）
 
-RegularMatch Example:
+![20230405203944](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203944.webp)
 
-```text
-\[(发布组)\] (.*) / (.*) \[(\d+)\](.*)
-```
+## Radarr
 
-match the title like:
+① 在 `系统配置 - 基础配置` 中填写 Radarr `服务地址` 和 `API 密钥`，保存后，正常应如图所示 ✅，否则请检查输入和网络连通性
 
-```text
-[发布组] 所有字符A / 所有字符B [1个或多个数字]所有字符C
-```
+![20230405202739](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405202739.webp)
+![20230405202845](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405202845.webp)
 
-use $number can get the content in()
+② 首次使用，建议手动同步一次 `电影标题` 和 `电影规则`（后续会自动同步）
 
-```text
-$1 => first ()：发布组
-$2 => second ()：所有字符A
-$3 => third ()：所有字符B
-$4 => fourth ()：1个或多个数字
-...
-```
+![20230405202924](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405202924.webp)
+![20230405202947](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405202947.webp)
 
-example:
+③ 在 `Radarr - 设置 - 索引器` 中，修改索引器 `URL` 的 `IP` 和 `端口号` 为 JProxy 的 `IP` 和 `端口号`，并追加路径 `/radarr/jackett`（Prowlarr 则追加 `/radarr/prowlarr`）
 
-```text
-[$1][$3] $2 $4 $5
-```
+`http://192.168.6.15:9117/api/v2.0/......` ➡️ `http://192.168.6.14:8117/radarr/jackett/api/v2.0/......`
 
-format result:
+![20230405203051](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405203051.webp)
 
-```text
-[发布组][所有字符B] 所有字符A 1个或多个数字 所有字符C
-```
+💡 建议先修改一个，确认正常后再修改其他的索引器配置
 
-## 2. Rule Manage
+![20230406131806](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406131806.webp)
 
-### 2.1. Search
+💡 Radarr 质量语言配置为主语言时，Radarr 本身会自动追加该语言标题进行查询，但同时搜索结果不符合该语言时会被拒绝，所以建议
 
-- RuleName：Fuzzy
+- `动漫类型` 质量语言配置为主语言，因为 Radarr 本身追加主语言查询更完善，且 `动漫类型` 一般要限制结果语言为主语言
+- `其他类型` 质量语言配置为 Any，由 JProxy 自动追加主语言标题进行查询，避免因为语言被 Radarr 拒绝
 
-- Others：Exact
+![20230406135619](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406135619.webp)
 
-![20220730153625](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730153625.png)
+## 净标题正则
 
-### 2.2. Enable, Disable, Delete
+用于去除标题中的特殊字符，提升标题匹配成功率（更新后需手动同步标题或等待定时自动更新）
 
-choose and click the button
-> 🔥warning🔥: only disable rule can be deleted
+![20230406155417](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406155417.webp)
 
-![20220730153808](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730153808.png)
+![20230406155525](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406155525.webp)
 
-### 2.3. Share
+# 使用说明
 
-choose and click share button at top right
+## 缓存清理
 
-> 🔥warning🔥: only local rule can be shared (local rule: -), rules shared will sync edit by author, but delete or validstatus will not sync
+用于清理 Redis 缓存
 
-![20220730154233](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730154233.png)
+- 当剧集标题，TMDB 标题或电影标题同步提示过于频繁时，可尝试清理对应缓存后重试
+- 当基础配置，剧集规则或电影规则更新，但是未生效时，可尝试清理对应缓存或所有缓存后重试
 
-### 2.4. Import, Export
+![20230405114239](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405114239.webp)
 
-![20220730154320](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730154320.png)
+## 规则新增
 
-### 2.5. Edit
+![20230406143727](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406143727.webp)
 
-> 🔥warning🔥: rule from market will sync author edit every hour, so it is suggested that if you want to edit it, please add it by yourself
+|   属性   |                说明                 |                                                  备注                                                   |
+| :------: | :---------------------------------: | :-----------------------------------------------------------------------------------------------------: |
+|   标记   | 同类标记匹配成功一个则不会继续匹配  |                                 可在 `索引器格式` 中利用 `{标记}` 使用                                  |
+|  优先级  |   同类标记优先级从小到大进行匹配    |                                                默认 1000                                                |
+| 匹配正则 |          匹配的正则表达式           | 可参考：[菜鸟教程](https://www.runoob.com/java/java-regular-expressions.html)，建议单个规则不要过于复杂 |
+| 替换内容 |        匹配成功后的替换内容         |                                             可参考已有规则                                              |
+|  偏移量  | 仅限标记 `season` 和 `episode` 使用 |                               请确保匹配正则的适用范围，避免影响其他规则                                |
+| 测试范例 |          用于测试当前规则           |                                             可参考已有规则                                              |
+| 测试结果 | 当规则或测试范例有变动时，自动更新  |                                                    -                                                    |
+|   备注   |       建议填写规则适用的范例        |                                             可参考已有规则                                              |
+|   作者   |           规则的作者名称            |                                              主要用于分享                                               |
 
-![20220730154639](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730154639.png)
+![20230406151216](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406151216.webp)
 
-## 3. Rule Market
+## 规则同步
 
-### 3.1. Search
+可通过 `系统设置 - 基础配置 - 规则同步作者列表` 限制同步指定作者的规则
 
-- RuleName：Fuzzy
-- Others：Exact
+![20230406145822](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406145822.webp)
 
-![20220730154717](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730154717.png)
+[💡 可同步的规则及作者列表可在这里查看](https://github.com/LuckyPuppy514/jproxy/tree/main/src/main/resources/rule)
 
-### 3.2. Dowanload
+## 规则分享
 
-search and choose, click download button at top right
+① 选择需要分享的规则导出
 
-![20220730154147](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730154147.png)
+![20230406145855](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-06/20230406145855.webp)
 
-## 4. Test Example
-
-> test rule more easily
-
-### 4.1. Add
-
-choose rule, and input title you want to test, one for per line
-
-![20220730154947](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730154947.png)
-
-### 4.2. Search
-
-> 🔥warning🔥: pass only mean that match success, sonarr will not accept it 100 percent
-
-![20220730155019](https://raw.githubusercontent.com/LuckyPuppy514/pic-bed/main/common/20220730155019.png)
-
-# 😰 Common Problem
-
-## 1. Captcha Error
-
-centos
+② `Fork` 本项目，提交导出的文件到 `src/main/resources/rule` 目录，并在 `src/main/resources/rule/author.json` 添加作者名称，然后提交一个 `Pull Request`
 
 ```text
-yum install fontconfig
-fc-cache --force
+[
+  "LuckyPuppy514",
+  "作者名称"
+]
 ```
 
-alpine
+## 剧集范例
 
-```text
-apk add --update font-adobe-100dpi ttf-dejavu fontconfig
-```
+用于批量测试（请注意 ✅ 并不代表匹配准确性，只代表进行了格式化）
 
-## 2. Modify Running Port
+![20230405114416](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405114416.webp)
 
-### 2.1. Docker
+## 电影范例
 
-docker-compose
+用于批量测试（请注意 ✅ 并不代表匹配准确性，只代表进行了格式化）
 
-```text
-version: "3"
-services:
-  jproxy:
-    image: luckypuppy514/jproxy:latest
-    container_name: jproxy
-    environment:
-      - TZ=Asia/Shanghai
-      - "JAVA_OPTS=-Xms256m -Xmx256m"
-    volumes:
-      - /docker/jproxy/config:/app/config
-    ports:
-      - port you want:8117
-    restart: unless-stopped
-```
-
-docker run
-
-```text
-docker pull luckypuppy514/jproxy:latest
-```
-
-```text
-docker run --name jproxy \
--v /docker/jproxy/config:/app/config \
--e TZ=Asia/Shanghai \
--e "JAVA_OPTS=-Xms256m -Xmx256m" \
--p port you want:8117 \
---restart unless-stopped \
--d luckypuppy514/jproxy:latest
-```
-
-> 🔥warning🔥：when network mode is not host，Jackett / Prowlarr can not use ip: 127.0.0.1, you should use your server ip
-
-### 2.2. Linux / Windows
-
-1. donwload if not exist: [config/application.yml](https://raw.githubusercontent.com/LuckyPuppy514/jproxy/main/release/jar/config/application.yml)
-   >
-2. modify server.port and restart
-
-```text
-server:
-   port: 8117
-```
+![20230405115146](https://github.com/LuckyPuppy514/image/raw/main/2023/2023-04-05/20230405115146.webp)
